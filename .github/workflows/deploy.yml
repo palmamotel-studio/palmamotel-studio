@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Appli Palma Motel (publiée dans /app)
+        working-directory: palma-app
+        run: npm ci && npm run build && cp -r dist ../dist/app
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

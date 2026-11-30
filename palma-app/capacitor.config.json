@@ -1,0 +1,8 @@
+{
+  "appId": "com.palmamotel.app",
+  "appName": "Palma Motel",
+  "webDir": "dist",
+  "backgroundColor": "#0b0d1c",
+  "ios": { "contentInset": "never" },
+  "android": { "backgroundColor": "#0b0d1c" }
+}
