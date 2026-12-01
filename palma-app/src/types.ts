@@ -26,11 +26,13 @@ export interface Ambiance {
 export interface Pose { x: number; y: number; l: number; h?: number; r: number }
 export type Format = "mobile" | "large";
 
-export type TypeElement = "image" | "texte" | "neon" | "objet" | "piscine";
+export type TypeElement = "image" | "texte" | "neon" | "objet" | "piscine" | "tele" | "bouton" | "lecteur";
+/** Clip ou photo diffusé dans la fenêtre « Palma Motel Television ». */
+export interface Media { type: "video" | "image"; url: string }
 /** Objets dessinés fournis avec l'appli (remplaçables par une image). */
-export type Objet = "palmier" | "batiment" | "radio" | "cle" | "carte" | "porte" | "reception" | "transat" | "cocktail" | "lune" | "palmier-argent";
+export type Objet = "palmier" | "batiment" | "radio" | "cle" | "carte" | "porte" | "reception" | "transat" | "cocktail" | "lune" | "palmier-argent" | "palmier-logo" | "palmier-ondes";
 /** Ce qui s'ouvre quand on touche l'élément. */
-export type Action = "radio" | "cle" | "carte" | "reception" | "chambre" | "neon";
+export type Action = "radio" | "cle" | "carte" | "reception" | "chambre" | "neon" | "shop" | "post";
 
 export interface ElementScene {
   id: string;
@@ -54,6 +56,13 @@ export interface ElementScene {
   clignote?: boolean;
   /** Légère animation de flottement (objets sur l'eau, feuilles). */
   flotte?: boolean;
+  /** Bouton : lettres « gonflées » (effet bombé) et cadre. */
+  gonfle?: boolean;
+  cadre?: boolean;
+  /** Télé : clips et photos qui tournent en boucle (vide = ciel et palmes animés). */
+  medias?: Media[];
+  /** Télé : n'afficher que le logo. */
+  logoSeul?: boolean;
 }
 
 export interface Piste { titre: string; artiste: string; url: string }
@@ -64,10 +73,14 @@ export interface Textes {
   carteTitre: string; carteTexte: string;
   receptionTitre: string; receptionTexte: string;
   neonTitre: string;
+  shopTitre: string; shopTexte: string;
+  postTitre: string; postTexte: string;
 }
 
 export interface Config {
-  version: 1;
+  version: 2;
+  /** Couleur de fond unie (sinon ciel selon l'heure). */
+  fond?: string;
   ambiances: Record<Programme, Ambiance>;
   elements: ElementScene[];
   /** Polices importées (nom + URL du fichier .woff2/.otf/.ttf), en plus des polices Google. */

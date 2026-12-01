@@ -10,7 +10,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body, #racine { margin: 0; height: 100%; background: var(--nuit); color: var(--clair); font-family: var(--texte); -webkit-tap-highlight-color: transparent; }
+html, body, #racine { margin: 0; height: 100%; background: var(--fond, #e4cdcd); color: var(--clair); font-family: var(--texte); -webkit-tap-highlight-color: transparent; }
 body { overflow: hidden; overscroll-behavior: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -158,3 +158,62 @@ details summary { cursor: pointer; font-size: 13px; color: var(--doux); }
 .inspecteur.replie .contenu-inspecteur { display: none; }
 @media (min-width: 900px) { .inspecteur.replie { top: auto; } }
 .onglets .replier { margin-left: auto; border: 1px solid var(--ligne) !important; min-width: 36px; }
+
+/* ---------- DA rose (télé, boutons, lecteur) ---------- */
+.app { opacity: 0; transition: opacity .6s; }
+.app.pret { opacity: 1; }
+.el-tele, .el-bouton, .el-lecteur { container-type: size; }
+.tele { position: absolute; inset: 0; border-radius: 3.5cqw; border: max(1.5px, .6cqw) solid #6d6868; overflow: hidden; background: #9fc4f0; box-shadow: 0 1px 0 #fff6 inset; }
+.ecran { position: absolute; inset: 0; }
+.ecran > video, .ecran > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fondu { animation: fondu .8s ease; }
+@keyframes fondu { from { opacity: 0; } }
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); animation: grain .5s steps(3) infinite; }
+@keyframes grain { 33% { transform: translate(-3%, 2%); } 66% { transform: translate(2%, -3%); } }
+.ciel-palmes { width: 100%; height: 100%; display: block; filter: blur(.5px) saturate(.9); }
+.palme { animation: vent 6s ease-in-out infinite alternate; }
+.palme.b { animation-duration: 4.6s; animation-delay: -2s; }
+.palme.c { animation-duration: 5.3s; animation-delay: -1s; }
+@keyframes vent { from { transform: rotate(-2.5deg); } to { transform: rotate(3deg); } }
+.tele-logo { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 2cqw; }
+.tele-logo img { height: 46cqh; width: auto; }
+.tele-logo span { font-size: 15cqw; transform: rotate(-4deg); }
+.tele-camera { position: absolute; top: 3cqh; right: 3cqw; width: 9cqw; height: 8cqh; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.tele-camera svg { width: 6cqw; }
+.tele-etiquette { position: absolute; left: 4cqw; right: 4cqw; bottom: 2.5cqh; padding: 1.6cqh 2cqw 1.2cqh; border-radius: 99px; background: #b7adad; border: 1px solid #5b5656;
+  color: #2b2626; text-align: center; font-size: 3.5cqw; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bouton-deco { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 4cqw; }
+.bouton-deco.cadre { border: max(1.5px, 2cqw) solid; }
+.lettres { display: inline-flex; align-items: center; line-height: 1; letter-spacing: -.01em; }
+.lettres span { display: inline-block; transform-origin: 50% 50%; }
+.el-bouton.actif:hover .bouton-deco, .el-bouton.actif:focus-visible .bouton-deco { background: color-mix(in srgb, currentColor 8%, transparent); }
+.el-bouton.actif:active .bouton-deco { transform: scale(.97); }
+.lecteur { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-around; border-radius: 6cqw; padding: 0 4cqw; }
+.lecteur.cadre { border: max(1.5px, .9cqw) solid; }
+.lecteur button { background: none; border: 0; padding: 0; display: grid; place-items: center; height: 80cqh; }
+.lecteur-palmier img { height: 78cqh; width: auto; }
+.lecteur-palmier img.vibre { animation: vibre .5s ease-in-out infinite alternate; }
+@keyframes vibre { to { transform: rotate(2deg) scale(1.03); } }
+.lecteur-play svg { width: 17cqw; height: auto; }
+.lecteur-play:active svg { transform: scale(.94); }
+.lecteur-son svg { width: 15cqw; height: auto; }
+.lecteur-titre { position: absolute; left: 0; right: 0; bottom: 4cqh; text-align: center; font-size: 4cqw; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6cqw; }
+.acces-equipe { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: transparent; opacity: .35; }
+
+/* Panneaux clairs */
+.voile { background: rgba(80, 30, 45, .28); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.panneau { background: #f4e6e4; color: #4a2632; border-color: color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: 0 -10px 50px rgba(80,30,45,.25); }
+.panneau header { border-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+.panneau h2 { color: var(--accent); font-size: 32px; }
+.panneau .fermer { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.panneau .note, .panneau .formulaire label, .panneau small, .panneau .rebours p { color: #8a5d69; }
+.panneau input:not([type=range]):not([type=checkbox]):not([type=color]) { background: #fffaf8; color: #4a2632; border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.panneau .gros { color: #fff; }
+.panneau .rebours .chiffres div, .panneau .programmes button, .panneau .commandes button:not(.gros) { border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.panneau .rebours b { color: var(--accent); text-shadow: none; }
+.panneau .radio .cadran { background: #fffaf8; border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.panneau .radio .titre { color: var(--accent); }
+.panneau .radio .artiste { color: #8a5d69; }
+.panneau .erreur { color: #b3261e; }
+.rebours b { font-family: "Anton", Impact, sans-serif !important; letter-spacing: .02em; }

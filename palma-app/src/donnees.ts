@@ -18,7 +18,8 @@ const CLE_LOCALE = "palma-app-config";
 
 /** Fusionne une config enregistrée avec le décor de départ (champs ajoutés dans une version plus récente). */
 export function completer(c: Partial<Config> | null): Config {
-  if (!c || typeof c !== "object") return structuredClone(CONFIG_DEFAUT);
+  // Décor d'une ancienne version (avant la DA rose) : on repart du décor actuel.
+  if (!c || typeof c !== "object" || c.version !== CONFIG_DEFAUT.version) return structuredClone(CONFIG_DEFAUT);
   const d = structuredClone(CONFIG_DEFAUT);
   return {
     ...d, ...c,

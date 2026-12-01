@@ -19,18 +19,21 @@ export function Panneaux() {
   const titres: Record<string, string> = {
     radio: "Palma Motel Radio", cle: config.textes.cleTitre, carte: config.textes.carteTitre,
     reception: config.textes.receptionTitre, chambre: config.textes.chambreTitre, neon: config.textes.neonTitre,
+    shop: config.textes.shopTitre, post: config.textes.postTitre,
   };
   return (
     <div className="voile" onClick={() => set({ panneau: null })}>
       <section className="panneau" role="dialog" aria-modal="true" aria-label={titres[panneau]} onClick={(e) => e.stopPropagation()} style={{ fontFamily: pile(config.policeTexte, "system-ui, sans-serif") }}>
         <header>
-          <img src={urlObjet("palmier-argent")} alt="" className="sceau" />
+          <img src={urlObjet("palmier-logo", config.accent)} alt="" className="sceau" />
           <h2 style={{ fontFamily: pile(config.policeTitres) }}>{titres[panneau]}</h2>
           <button className="fermer" onClick={() => set({ panneau: null })} aria-label="Fermer">×</button>
         </header>
         <div className="corps">
           {panneau === "radio" && <Radio />}
           {(panneau === "cle" || panneau === "carte") && <Inscription type={panneau} />}
+          {panneau === "shop" && <Shop />}
+          {panneau === "post" && <Inscription type="carte" texte={config.textes.postTexte} />}
           {panneau === "reception" && <Reception />}
           {panneau === "chambre" && <Chambre />}
           {panneau === "neon" && <CompteARebours grand />}
@@ -71,7 +74,7 @@ function Radio() {
   );
 }
 
-function Inscription({ type }: { type: "cle" | "carte" }) {
+function Inscription({ type, texte }: { type: "cle" | "carte"; texte?: string }) {
   const t = useEtat((s) => s.config.textes);
   const [email, setEmail] = useState("");
   const [prenom, setPrenom] = useState("");
@@ -81,7 +84,7 @@ function Inscription({ type }: { type: "cle" | "carte" }) {
     return (
       <div className="merci">
         <img src={urlObjet(type === "cle" ? "cle" : "carte")} alt="" style={{ width: type === "cle" ? 90 : 180 }} />
-        <p>{type === "cle" ? `Chambre réservée${prenom ? `, ${prenom}` : ""}. On vous écrit avant l'ouverture.` : "C'est noté. Rendez-vous vendredi, 19 h."}</p>
+        <p>{type === "cle" ? `Chambre réservée${prenom ? `, ${prenom}` : ""}. On vous écrit avant l'ouverture.` : "C'est noté. La prochaine carte postale arrive vendredi."}</p>
       </div>
     );
   }
@@ -91,7 +94,7 @@ function Inscription({ type }: { type: "cle" | "carte" }) {
       const err = await inscrire(email, prenom, type);
       if (err) { setErreur(err); setEtat("saisie"); } else setEtat("ok");
     }}>
-      <p>{type === "cle" ? t.cleTexte : t.carteTexte}</p>
+      <p>{texte ?? (type === "cle" ? t.cleTexte : t.carteTexte)}</p>
       {type === "cle" && <label>Prénom<input id="prenom" value={prenom} onChange={(e) => setPrenom(e.target.value)} autoComplete="given-name" /></label>}
       <label>E-mail<input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" /></label>
       {erreur && <p className="erreur">{erreur}</p>}
@@ -113,7 +116,19 @@ export function CompteARebours({ grand = false }: { grand?: boolean }) {
       <div className="chiffres" aria-label={`${j} jours, ${h} heures, ${m} minutes avant l'ouverture`}>
         {[[j, "jours"], [h, "heures"], [m, "min"], [s, "s"]].map(([v, l]) => <div key={l as string}><b>{String(v).padStart(2, "0")}</b><small>{l}</small></div>)}
       </div>
-      <p>{ms ? `Ouverture des chambres le ${date}.` : "Les chambres sont ouvertes."}</p>
+      <p>{ms ? `Ouverture du shop le ${date}.` : "Le shop est ouvert."}</p>
+    </div>
+  );
+}
+
+function Shop() {
+  const t = useEtat((s) => s.config.textes);
+  const set = useEtat((s) => s.set);
+  return (
+    <div className="reception">
+      <p>{t.shopTexte}</p>
+      <CompteARebours />
+      <button className="gros" onClick={() => set({ panneau: "cle" })}>Entrer au Palma Motel Club</button>
     </div>
   );
 }

@@ -3,11 +3,11 @@ import { useEtat } from "../etat";
 import { publierConfig, envoyerFichier, supabase, MEMBRES, connexion } from "../donnees";
 import { POLICES_GOOGLE, chargerPolices } from "../polices";
 import { BANQUE } from "../banque";
-import { PROGRAMMES, type Action, type ElementScene, type Objet, type Pose, type Programme, type Textes } from "../types";
+import { PROGRAMMES, type Media, type Action, type ElementScene, type Objet, type Pose, type Programme, type Textes } from "../types";
 import { configurerRadio } from "../radio/lecteur";
 
-const OBJETS: [Objet, string][] = [["palmier", "Palmier"], ["palmier-argent", "Palmier argent"], ["batiment", "Façade du motel"], ["radio", "Radio"], ["cle", "Clé"], ["carte", "Carte postale"], ["porte", "Porte"], ["reception", "Panneau réception"], ["transat", "Transat"], ["cocktail", "Cocktail"], ["lune", "Lune"]];
-const ACTIONS: [Action | "", string][] = [["", "Rien"], ["radio", "La radio"], ["cle", "Clé de chambre (liste d'attente)"], ["carte", "Carte postale (newsletter)"], ["reception", "Réception (boutique)"], ["chambre", "La chambre (univers)"], ["neon", "Compte à rebours"]];
+const OBJETS: [Objet, string][] = [["palmier-logo", "Palmier du logo"], ["palmier-ondes", "Palmier radio"], ["palmier", "Palmier"], ["palmier-argent", "Palmier argent"], ["batiment", "Façade du motel"], ["radio", "Radio"], ["cle", "Clé"], ["carte", "Carte postale"], ["porte", "Porte"], ["reception", "Panneau réception"], ["transat", "Transat"], ["cocktail", "Cocktail"], ["lune", "Lune"]];
+const ACTIONS: [Action | "", string][] = [["", "Rien"], ["shop", "Shop"], ["post", "Post (newsletter)"], ["radio", "La radio (chaînes)"], ["cle", "Clé de chambre (liste d'attente)"], ["carte", "Carte postale (newsletter)"], ["reception", "Réception (boutique)"], ["chambre", "La chambre (univers)"], ["neon", "Compte à rebours"]];
 const nouvelId = () => "e" + Math.random().toString(36).slice(2, 9);
 
 /** Bouton discret d'accès au mode décor (connexion de l'équipe). */
@@ -187,6 +187,9 @@ export function Editeur() {
             <div className="pile">
               <p className="note">Touche un élément de la scène pour le modifier, ou ajoute-en un :</p>
               <div className="grille-ajout">
+                <button onClick={() => ajouter({ nom: "Télé", type: "tele", texte: "PALMA MOTEL TELEVISION", couleur: config.accent, medias: [], mobile: { x: 50, y: 50, l: 82, h: 30, r: 0 }, large: { x: 50, y: 50, l: 25, h: 30, r: 0 } })}>Télé</button>
+                <button onClick={() => ajouter({ nom: "Bouton", type: "bouton", texte: "NEW", police: "Anton", couleur: config.accent, taille: 30, gonfle: true, cadre: true, mobile: { x: 50, y: 50, l: 31, h: 14, r: 0 }, large: { x: 50, y: 50, l: 9.3, h: 14, r: 0 } })}>Bouton</button>
+                <button onClick={() => ajouter({ nom: "Lecteur radio", type: "lecteur", couleur: config.accent, cadre: true, mobile: { x: 50, y: 50, l: 74, h: 17, r: 0 }, large: { x: 50, y: 50, l: 22, h: 17, r: 0 } })}>Lecteur radio</button>
                 <button onClick={() => ajouter({ nom: "Texte", type: "texte", texte: "Votre texte", police: config.policeTitres, couleur: "#ffffff", taille: 6, mobile: { x: 50, y: 50, l: 80, r: 0 }, large: { x: 50, y: 50, l: 40, r: 0 } })}>Texte</button>
                 <button onClick={() => ajouter({ nom: "Néon", type: "neon", texte: "OPEN", police: "Monoton", couleur: "#ff5c8a", taille: 8, mobile: { x: 50, y: 50, l: 70, r: 0 }, large: { x: 50, y: 50, l: 30, r: 0 } })}>Néon</button>
                 {OBJETS.map(([o, n]) => <button key={o} onClick={() => ajouter({ nom: n, type: "objet", objet: o })}>{n}</button>)}
@@ -202,13 +205,13 @@ export function Editeur() {
           {onglet === "element" && el && (
             <div className="pile">
               <label>Nom<input value={el.nom} onChange={(e) => majEl((x) => { x.nom = e.target.value; }, "nom")} /></label>
-              {(el.type === "texte" || el.type === "neon") && (
+              {(el.type === "texte" || el.type === "neon" || el.type === "bouton" || el.type === "tele") && (
                 <>
                   <label>Texte<input value={el.texte ?? ""} onChange={(e) => majEl((x) => { x.texte = e.target.value; }, "texte")} /></label>
                   <label>Police<select value={el.police ?? ""} onChange={(e) => majEl((x) => { x.police = e.target.value; })}>
                     {[...config.polices.map((p) => p.nom), ...POLICES_GOOGLE].map((p) => <option key={p}>{p}</option>)}
                   </select></label>
-                  <label>Taille du texte ({el.taille ?? 5})<input type="range" min={1} max={25} step={0.1} value={el.taille ?? 5} onChange={(e) => majEl((x) => { x.taille = Number(e.target.value); }, "taille")} /></label>
+                  <label>Taille du texte ({el.taille ?? 5})<input type="range" min={1} max={el.type === "bouton" ? 60 : 25} step={0.1} value={el.taille ?? 5} onChange={(e) => majEl((x) => { x.taille = Number(e.target.value); }, "taille")} /></label>
                 </>
               )}
               {el.type !== "piscine" && <label>Couleur<input type="color" value={el.couleur ?? "#ffffff"} onChange={(e) => majEl((x) => { x.couleur = e.target.value; }, "couleur")} /></label>}
@@ -224,9 +227,29 @@ export function Editeur() {
                   </details>
                 </div>
               )}
-              <label>Quand on le touche<select value={el.action ?? ""} onChange={(e) => majEl((x) => { x.action = (e.target.value || null) as Action | null; })}>
+              {el.type === "tele" && (
+                <div className="pile">
+                  <span className="etiquette">Clips et photos (en boucle, sans son)</span>
+                  {(el.medias ?? []).map((m, i) => (
+                    <div key={m.url + i} className="rangee media">
+                      {m.type === "video" ? <video src={m.url} muted /> : <img src={m.url} alt="" />}
+                      <button disabled={i === 0} onClick={() => majEl((x) => { const l = x.medias!; [l[i - 1], l[i]] = [l[i], l[i - 1]]; })} aria-label="Avancer">↑</button>
+                      <button onClick={() => majEl((x) => { x.medias!.splice(i, 1); })} aria-label="Retirer">×</button>
+                    </div>
+                  ))}
+                  <label className="bouton-fichier">Importer des clips ou des photos<input type="file" accept="video/*,image/*" multiple hidden onChange={async (e) => {
+                    const fs = [...(e.target.files || [])]; e.target.value = "";
+                    for (const f of fs) { const u = await importer(f, "images"); if (u) { const m: Media = { type: f.type.startsWith("video") ? "video" : "image", url: u }; majEl((x) => { x.medias = [...(x.medias ?? []), m]; }); } }
+                  }} /></label>
+                  <details><summary>Ajouter une photo de la banque d'images</summary>
+                    <div className="grille-banque">{BANQUE.map((b) => <button key={b.fichier} onClick={() => majEl((x) => { x.medias = [...(x.medias ?? []), { type: "image", url: b.url }]; })}><img src={b.url} alt={b.nom} loading="lazy" /></button>)}</div>
+                  </details>
+                  <p className="note">Sans clip, la télé montre le ciel et les palmes animés. MP4 (H.264) conseillé, quelques secondes, moins de 20 Mo.</p>
+                </div>
+              )}
+              {el.type !== "tele" && el.type !== "lecteur" && <label>Quand on le touche<select value={el.action ?? ""} onChange={(e) => majEl((x) => { x.action = (e.target.value || null) as Action | null; })}>
                 {ACTIONS.map(([a, l]) => <option key={a} value={a}>{l}</option>)}
-              </select></label>
+              </select></label>}
               <div className="rangee">
                 <label>X<input type="number" step={0.5} value={el[format].x} onChange={(e) => majEl((x) => { x[format].x = Number(e.target.value); }, "x")} /></label>
                 <label>Y<input type="number" step={0.5} value={el[format].y} onChange={(e) => majEl((x) => { x[format].y = Number(e.target.value); }, "y")} /></label>
@@ -235,6 +258,9 @@ export function Editeur() {
               </div>
               <label>Opacité ({Math.round((el.opacite ?? 1) * 100)} %)<input type="range" min={0.05} max={1} step={0.05} value={el.opacite ?? 1} onChange={(e) => majEl((x) => { x.opacite = Number(e.target.value); }, "op")} /></label>
               <div className="rangee">
+                {el.type === "bouton" && <label className="case"><input type="checkbox" checked={!!el.gonfle} onChange={(e) => majEl((x) => { x.gonfle = e.target.checked; })} />Lettres bombées</label>}
+                {(el.type === "bouton" || el.type === "lecteur") && <label className="case"><input type="checkbox" checked={!!el.cadre} onChange={(e) => majEl((x) => { x.cadre = e.target.checked; })} />Cadre</label>}
+                {el.type === "tele" && <label className="case"><input type="checkbox" checked={!!el.logoSeul} onChange={(e) => majEl((x) => { x.logoSeul = e.target.checked; })} />Logo seul</label>}
                 {el.type === "neon" && <label className="case"><input type="checkbox" checked={!!el.clignote} onChange={(e) => majEl((x) => { x.clignote = e.target.checked; })} />Grésille</label>}
                 <label className="case"><input type="checkbox" checked={!!el.flotte} onChange={(e) => majEl((x) => { x.flotte = e.target.checked; })} />Bouge doucement</label>
               </div>
@@ -275,11 +301,14 @@ export function Editeur() {
           {onglet === "textes" && (
             <div className="pile">
               {(Object.keys(config.textes) as (keyof Textes)[]).map((k) => (
-                <label key={k}>{({ chambreTitre: "Chambre : titre", chambreTexte: "Chambre : texte", cleTitre: "Clé : titre", cleTexte: "Clé : texte", carteTitre: "Carte postale : titre", carteTexte: "Carte postale : texte", receptionTitre: "Réception : titre", receptionTexte: "Réception : texte", neonTitre: "Compte à rebours : titre" } as Record<string, string>)[k]}
+                <label key={k}>{({ chambreTitre: "Chambre : titre", chambreTexte: "Chambre : texte", cleTitre: "Clé : titre", cleTexte: "Clé : texte", carteTitre: "Carte postale : titre", carteTexte: "Carte postale : texte", receptionTitre: "Réception : titre", receptionTexte: "Réception : texte", neonTitre: "Compte à rebours : titre", shopTitre: "Shop : titre", shopTexte: "Shop : texte", postTitre: "Post : titre", postTexte: "Post : texte" } as Record<string, string>)[k]}
                   {k.endsWith("Texte") ? <textarea value={config.textes[k]} onChange={(e) => modifier((c) => { c.textes[k] = e.target.value; }, k)} /> : <input value={config.textes[k]} onChange={(e) => modifier((c) => { c.textes[k] = e.target.value; }, k)} />}
                 </label>
               ))}
               <label>Date et heure du drop<input type="datetime-local" value={config.lancement.slice(0, 16)} onChange={(e) => modifier((c) => { c.lancement = e.target.value + ":00"; })} /></label>
+              <label>Couleur du fond<input type="color" value={config.fond || "#e4cdcd"} onChange={(e) => modifier((c) => { c.fond = e.target.value; }, "fond")} /></label>
+              {config.fond && <button onClick={() => modifier((c) => { c.fond = undefined; })}>Remplacer le fond uni par le ciel selon l'heure</button>}
+              {!config.fond && <button onClick={() => modifier((c) => { c.fond = "#e4cdcd"; })}>Revenir au fond rose</button>}
               <label>Couleur d'accent<input type="color" value={config.accent} onChange={(e) => modifier((c) => { c.accent = e.target.value; }, "acc")} /></label>
             </div>
           )}

@@ -1,55 +1,55 @@
-import type { Config, ElementScene } from "./types";
+import type { Config, ElementScene, Pose } from "./types";
 
 /**
- * DÉCOR DE DÉPART (provisoire) — tiré de la « Bible de l'univers » :
- * la nuit Palma Motel, de la golden hour à 5 h, l'apéro au bord de la piscine,
- * le néon, le palmier argent. Tout se change dans le mode décor.
+ * DÉCOR DE DÉPART — la DA de l'appli dessinée par Palma Motel :
+ * fond rose poudré, logo palmier en script, « Palma Motel Television »,
+ * boutons SHOP / POST et lecteur radio. Tout se change dans le mode décor.
  */
 let n = 0;
-const el = (e: Omit<ElementScene, "id" | "z"> & { z?: number }): ElementScene => ({ id: `e${++n}`, z: e.z ?? n, visible: true, ...e });
+/** Sur grand écran, même composition dans une colonne centrée (format téléphone). */
+const large = (p: Pose, k = 0.3): Pose => ({ x: Math.round((50 + (p.x - 50) * k) * 10) / 10, y: p.y, l: Math.round(p.l * k * 10) / 10, h: p.h, r: p.r });
+const el = (e: Omit<ElementScene, "id" | "z" | "large"> & { z?: number; large?: Pose }): ElementScene => ({ id: `e${++n}`, z: e.z ?? n, visible: true, large: e.large ?? large(e.mobile), ...e });
+const ROSE = "#d15375";
 
 export const CONFIG_DEFAUT: Config = {
-  version: 1,
+  version: 2,
+  fond: "#e4cdcd",
   ambiances: {
-    beach: { nom: "Beach club", debut: 3, cielHaut: "#1c2350", cielBas: "#f2a7a1", eauClaire: "#a6f4ea", eauProfonde: "#2d7f99", lumiere: "#c4fbff", etoiles: 0.35 },
-    apero: { nom: "Apéro piscine", debut: 12, cielHaut: "#2b1f4f", cielBas: "#ff8a5b", eauClaire: "#7ef0e4", eauProfonde: "#16627a", lumiere: "#8ff6ff", etoiles: 0.15 },
-    minuit: { nom: "Minuit", debut: 23, cielHaut: "#04050d", cielBas: "#1d1446", eauClaire: "#5ee6ff", eauProfonde: "#08325a", lumiere: "#4fd8ff", etoiles: 1 },
+    beach: { nom: "Petit matin", debut: 6, cielHaut: "#9cc3ee", cielBas: "#f4dcd2", eauClaire: "#a6f4ea", eauProfonde: "#2d7f99", lumiere: "#c4fbff", etoiles: 0 },
+    apero: { nom: "Plein soleil", debut: 12, cielHaut: "#7fb2ea", cielBas: "#cfe3f6", eauClaire: "#7ef0e4", eauProfonde: "#16627a", lumiere: "#8ff6ff", etoiles: 0 },
+    minuit: { nom: "Golden hour", debut: 18, cielHaut: "#e9a37f", cielBas: "#f6d6b5", eauClaire: "#5ee6ff", eauProfonde: "#08325a", lumiere: "#ffd8a8", etoiles: 0 },
   },
   elements: [
-    el({ nom: "Lune", type: "objet", objet: "lune", mobile: { x: 80, y: 8, l: 26, r: 0 }, large: { x: 86, y: 12, l: 8, r: 0 }, z: 1 }),
-    el({ nom: "Façade du motel", type: "objet", objet: "batiment", mobile: { x: 50, y: 33, l: 125, r: 0 }, large: { x: 50, y: 35, l: 66, r: 0 }, z: 2 }),
-    el({ nom: "Enseigne PALMA MOTEL", type: "neon", texte: "PALMA MOTEL", police: "Monoton", couleur: "#ff5c8a", taille: 10.5, action: "neon", mobile: { x: 50, y: 16, l: 92, r: 0 }, large: { x: 50, y: 13, l: 50, r: 0 }, z: 3 }),
-    el({ nom: "Néon VACANCY", type: "neon", texte: "VACANCY", police: "Monoton", couleur: "#7ef0e4", taille: 4.2, clignote: true, action: "neon", mobile: { x: 50, y: 22.5, l: 50, r: 0 }, large: { x: 50, y: 21, l: 20, r: 0 }, z: 3 }),
-    el({ nom: "Réception", type: "objet", objet: "reception", action: "reception", mobile: { x: 50, y: 44, l: 42, r: 0 }, large: { x: 50, y: 45.5, l: 13, r: 0 }, z: 4 }),
-    el({ nom: "Palmier gauche", type: "objet", objet: "palmier", mobile: { x: 6, y: 40, l: 46, r: -4 }, large: { x: 9, y: 42, l: 17, r: -3 }, z: 5, flotte: true }),
-    el({ nom: "Palmier droit", type: "objet", objet: "palmier", mobile: { x: 96, y: 36, l: 50, r: 5 }, large: { x: 92, y: 38, l: 19, r: 4 }, z: 5, flotte: true }),
-    el({ nom: "Piscine", type: "piscine", mobile: { x: 50, y: 73, l: 104, h: 42, r: 0 }, large: { x: 50, y: 78, l: 72, h: 38, r: 0 }, z: 6 }),
-    el({ nom: "Porte de la chambre 07", type: "objet", objet: "porte", action: "chambre", mobile: { x: 12, y: 51, l: 17, r: 0 }, large: { x: 26, y: 52, l: 4.2, r: 0 }, z: 7 }),
-    el({ nom: "Transat", type: "objet", objet: "transat", mobile: { x: 36, y: 54, l: 38, r: 0 }, large: { x: 18, y: 62, l: 13, r: 0 }, z: 7 }),
-    el({ nom: "Radio", type: "objet", objet: "radio", action: "radio", mobile: { x: 80, y: 52, l: 30, r: -4 }, large: { x: 80, y: 58, l: 9, r: -4 }, z: 8 }),
-    el({ nom: "Cocktail", type: "objet", objet: "cocktail", mobile: { x: 62, y: 54, l: 9, r: 0 }, large: { x: 72, y: 61, l: 2.6, r: 0 }, z: 8 }),
-    el({ nom: "Clé de chambre", type: "objet", objet: "cle", action: "cle", mobile: { x: 84, y: 89, l: 15, r: 14 }, large: { x: 87, y: 88, l: 4, r: 14 }, z: 9, flotte: true }),
-    el({ nom: "Carte postale", type: "objet", objet: "carte", action: "carte", mobile: { x: 22, y: 90, l: 34, r: -9 }, large: { x: 13, y: 88, l: 10, r: -9 }, z: 9 }),
+    el({ nom: "Logo palmier", type: "objet", objet: "palmier-logo", couleur: ROSE, mobile: { x: 14, y: 11.5, l: 15, r: -4 } }),
+    el({ nom: "Logo Palma Motel", type: "texte", texte: "PalmaMotel", police: "Yellowtail", couleur: ROSE, taille: 15, mobile: { x: 57, y: 12, l: 74, r: -4 } }),
+    el({ nom: "Palma Motel Television", type: "tele", texte: "PALMA MOTEL TELEVISION", police: "Michroma", couleur: ROSE, medias: [], mobile: { x: 50, y: 35.5, l: 82, h: 30.5, r: 0 } }),
+    el({ nom: "Bouton Shop", type: "bouton", texte: "SHOP", police: "Anton", couleur: ROSE, taille: 27, gonfle: true, cadre: true, action: "shop", mobile: { x: 28.5, y: 64.5, l: 31, h: 14.2, r: 0 } }),
+    el({ nom: "Bouton Post", type: "bouton", texte: "POST", police: "Anton", couleur: ROSE, taille: 27, gonfle: true, cadre: true, action: "post", mobile: { x: 70.5, y: 64.5, l: 31, h: 14.2, r: 0 } }),
+    el({ nom: "Lecteur radio", type: "lecteur", couleur: ROSE, cadre: true, action: "radio", mobile: { x: 50, y: 87.5, l: 74, h: 17.5, r: 0 } }),
   ],
   polices: [],
-  policeTitres: "DM Serif Display",
+  policeTitres: "Yellowtail",
   policeTexte: "Jost",
-  accent: "#ff5c8a",
+  accent: ROSE,
   textes: {
-    chambreTitre: "Chambre 07",
-    chambreTexte: "Le Palma Motel n'ouvre qu'à la nuit tombée. On arrive à l'heure de l'apéro, au bord de la piscine déjà allumée. On repart à 5 h, sur la plage, avec les mêmes amis qu'au début.\n\nIci, vous n'êtes pas des clients : vous êtes nos hôtes.",
+    chambreTitre: "Le motel",
+    chambreTexte: "Palma Motel, c'est un arrêt au bord de la route : une piscine, deux palmiers, la radio allumée et personne pour vous demander l'heure du check-out.\n\nOn roule fenêtres ouvertes. On s'arrête quand l'eau est bleue.",
     cleTitre: "Votre clé de chambre",
-    cleTexte: "Les clés ouvrent les drops en avant-première, les soirées et le merch réservé aux clients. Laissez votre adresse : on vous garde une chambre.",
+    cleTexte: "La clé ouvre les drops en avant-première et le merch réservé aux membres du Palma Motel Club. Laissez votre adresse : on vous garde une chambre.",
     carteTitre: "Late Check-out",
-    carteTexte: "La lettre du motel, glissée sous votre porte chaque vendredi à 19 h, quand la nuit commence.",
+    carteTexte: "La lettre du motel, glissée sous votre porte chaque vendredi.",
     receptionTitre: "La réception",
-    receptionTexte: "La Collection 01 arrive à la réception mi-avril 2027. Les clés de chambre passent en premier.",
-    neonTitre: "Ouverture des chambres",
+    receptionTexte: "La Collection 01 arrive mi-avril 2027.",
+    neonTitre: "Ouverture",
+    shopTitre: "Shop",
+    shopTexte: "La Collection 01 arrive mi-avril 2027 : t-shirts, sweats, hoodies et la veste du motel. Les membres du Palma Motel Club passent en premier.",
+    postTitre: "Post",
+    postTexte: "Cartes postales du motel : nouvelles du shop, playlists de la radio et invitations aux soirées. Une fois par semaine, pas plus.",
   },
   radio: {
-    apero: { nom: "Apéro piscine", pistes: [] },
-    minuit: { nom: "Minuit", pistes: [] },
-    beach: { nom: "Beach club", pistes: [] },
+    beach: { nom: "Petit matin", pistes: [] },
+    apero: { nom: "Plein soleil", pistes: [] },
+    minuit: { nom: "Golden hour", pistes: [] },
   },
-  lancement: "2027-04-15T19:00:00+02:00",
+  lancement: "2027-04-15T18:00:00+02:00",
 };

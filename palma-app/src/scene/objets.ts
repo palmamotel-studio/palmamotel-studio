@@ -6,6 +6,29 @@ import type { Objet } from "../types";
  */
 export interface Dessin { svg: string; ratio: number }
 
+/** Palmier élancé du logo (trait fin, palmes tombantes) ; « ondes » = version radio. */
+const palmierFin = (c: string, ondes: boolean) => {
+  const W = ondes ? 160 : 120;
+  const ox = ondes ? 20 : 0;
+  const palmes = [
+    "M60 46 C 44 30 20 30 4 44 C 22 38 40 40 58 50",
+    "M60 46 C 46 44 26 56 16 80 C 30 64 44 56 58 52",
+    "M60 46 C 54 52 44 70 42 96 C 50 76 56 62 61 52",
+    "M60 46 C 76 30 100 30 116 44 C 98 38 80 40 62 50",
+    "M60 46 C 74 44 94 56 104 80 C 90 64 76 56 62 52",
+    "M60 46 C 66 52 76 70 78 96 C 70 76 64 62 59 52",
+    "M60 46 C 52 28 40 14 26 8 C 40 20 50 32 57 48",
+    "M60 46 C 68 28 80 14 94 8 C 80 20 70 32 63 48",
+  ];
+  const ondesSvg = ondes ? `<g fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round">
+<path d="M14 30 Q 6 40 14 50"/><path d="M4 22 Q -8 40 4 58"/><path d="M146 30 Q 154 40 146 50"/><path d="M156 22 Q 168 40 156 58"/></g>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-2} 0 ${W + 4} ${W * (ondes ? 1.35 : 1.75)}">
+<g transform="translate(${ox} ${ondes ? 6 : 10})">
+<path d="M60 48 C 62 90 56 140 50 ${ondes ? 196 : 196}" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/>
+<g fill="${c}">${palmes.map((d) => `<path d="${d} Z"/>`).join("")}</g>
+<circle cx="60" cy="47" r="4" fill="${c}"/></g>${ondesSvg}</svg>`;
+};
+
 const palmier = (rempl: string, def = "") => `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">${def}
 <path d="M104 140 C 98 210 92 290 84 400 L 100 400 C 106 300 112 220 114 142 Z" fill="${rempl}"/>
@@ -23,6 +46,8 @@ const ARGENT = `<defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop 
 
 export function dessinObjet(o: Objet, couleur = "#0a0c16"): Dessin {
   switch (o) {
+    case "palmier-logo": return { svg: palmierFin(couleur, false), ratio: 1.75 };
+    case "palmier-ondes": return { svg: palmierFin(couleur, true), ratio: 1.35 };
     case "palmier": return { svg: palmier(couleur), ratio: 2 };
     case "palmier-argent": return { svg: palmier("url(#ag)", ARGENT), ratio: 2 };
     case "batiment": {

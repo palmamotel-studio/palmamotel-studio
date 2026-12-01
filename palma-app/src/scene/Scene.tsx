@@ -4,6 +4,7 @@ import { programmeDe } from "../donnees";
 import { pile } from "../polices";
 import { urlObjet, dessinObjet } from "./objets";
 import { Eau } from "./Eau";
+import { Tele, Bouton, Lecteur } from "./Modules";
 import type { ElementScene } from "../types";
 
 /** Ciel étoilé : quelques centaines de points fixes (générés une fois). */
@@ -25,9 +26,9 @@ export function Scene() {
   const elements = [...config.elements].filter((e) => e.visible !== false).sort((a, b) => a.z - b.z);
 
   return (
-    <div className={`scene${edition ? " en-edition" : ""}`} style={{ background: `linear-gradient(180deg, ${amb.cielHaut} 0%, ${amb.cielBas} 58%, #0b0d1c 58.2%)` }}>
-      <div className="etoiles" style={{ boxShadow: etoiles, opacity: amb.etoiles }} />
-      <div className="sol" style={{ background: `linear-gradient(180deg, #23233a 0%, #121324 100%)` }} />
+    <div className={`scene${edition ? " en-edition" : ""}`} style={{ background: config.fond || `linear-gradient(180deg, ${amb.cielHaut} 0%, ${amb.cielBas} 58%, #0b0d1c 58.2%)` }}>
+      {!config.fond && <div className="etoiles" style={{ boxShadow: etoiles, opacity: amb.etoiles }} />}
+      {!config.fond && <div className="sol" style={{ background: `linear-gradient(180deg, #23233a 0%, #121324 100%)` }} />}
       {elements.map((e) => <ElementVue key={e.id} e={e} format={format} amb={amb} onOuvrir={() => !edition && e.action && set({ panneau: e.action })} />)}
     </div>
   );
@@ -65,6 +66,9 @@ function ElementVue({ e, format, amb, onOuvrir }: { e: ElementScene; format: "mo
       </div>
     );
   }
+  if (e.type === "tele") return <div {...props} onClick={undefined} role={undefined} tabIndex={undefined}><Tele e={e} /></div>;
+  if (e.type === "lecteur") return <div {...props} onClick={undefined} role={undefined} tabIndex={undefined}><Lecteur e={e} /></div>;
+  if (e.type === "bouton") return <div {...props}><Bouton e={e} /></div>;
   if (e.type === "texte" || e.type === "neon") {
     const c = e.couleur || "#ffffff";
     return (

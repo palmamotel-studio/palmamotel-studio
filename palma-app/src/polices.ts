@@ -2,7 +2,7 @@ import type { Config } from "./types";
 
 /** Polices Google proposées dans le mode décor (on peut aussi importer les siennes). */
 export const POLICES_GOOGLE = [
-  "Monoton", "Yellowtail", "Pacifico", "Limelight", "Bungee Shade", "Righteous", "Lobster",
+  "Yellowtail", "Damion", "Kaushan Script", "Mr Dafoe", "Anton", "Bebas Neue", "League Gothic", "Michroma", "Orbitron", "Monoton", "Pacifico", "Limelight", "Bungee Shade", "Righteous", "Lobster",
   "DM Serif Display", "Playfair Display", "Cormorant Garamond", "Abril Fatface", "Bodoni Moda", "Italiana",
   "Jost", "DM Sans", "Space Grotesk", "Syne", "Archivo", "Manrope", "Inter Tight", "Courier Prime", "VT323",
 ];
@@ -11,7 +11,7 @@ const chargees = new Set<string>();
 
 /** Charge les polices utilisées par le décor (Google Fonts ou fichiers importés). */
 export function chargerPolices(c: Config) {
-  const noms = new Set<string>([c.policeTitres, c.policeTexte, ...c.elements.map((e) => e.police).filter(Boolean) as string[]]);
+  const noms = new Set<string>(["Anton", c.policeTitres, c.policeTexte, ...c.elements.map((e) => e.police).filter(Boolean) as string[]]);
   for (const p of c.polices) {
     if (chargees.has("f:" + p.url)) continue;
     chargees.add("f:" + p.url);
