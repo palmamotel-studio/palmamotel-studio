@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Clip télé</title>
+<!-- Recréation au format de la télé (5:4) du clip Palma Motel « Road Vision ».
+     Rendu image par image par outils/rendre-clip.js, puis assemblé en MP4. -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;1,500&family=Jost:wght@500&display=swap" rel="stylesheet" />
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="960" height="768"></canvas>
+<script>
+const W = 960, H = 768, DUREE = 20;
+const c = document.getElementById("c"); let x = c.getContext("2d");
+
+/* ---------- outils ---------- */
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lisse = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+function degrade(y0, y1, arrets) { const g = x.createLinearGradient(0, y0, 0, y1); arrets.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
+
+/** Palmier : base (bx, by), hauteur h, inclinaison, balancement (rad), couleur. */
+function palmier(bx, by, h, incl, bal, col, opts = {}) {
+  const tx = bx + incl * h, ty = by - h;
+  const cx = bx + incl * h * 0.15 + (opts.courbe ?? 0) * h, cy = by - h * 0.55;
+  const ep = opts.epaisseur ?? h * 0.035;
+  x.strokeStyle = col; x.fillStyle = col; x.lineCap = "round";
+  const N = 24; let px = bx, py = by;
+  for (let i = 1; i <= N; i++) {
+    const t = i / N, u = 1 - t;
+    const qx = u * u * bx + 2 * u * t * cx + t * t * tx, qy = u * u * by + 2 * u * t * cy + t * t * ty;
+    x.lineWidth = lerp(ep, ep * 0.55, t);
+    x.beginPath(); x.moveTo(px, py); x.lineTo(qx, qy); x.stroke();
+    px = qx; py = qy;
+  }
+  const n = opts.palmes ?? 9, L = h * (opts.longueur ?? 0.42);
+  for (let k = 0; k < n; k++) {
+    const a0 = -Math.PI / 2 + (k / (n - 1) - 0.5) * Math.PI * 1.55 + bal * (0.6 + 0.4 * Math.sin(k * 1.7));
+    const dx = Math.cos(a0), dy = Math.sin(a0);
+    const lg = L * (0.75 + 0.25 * Math.cos(k * 2.3));
+    const pts = [];
+    for (let s = 0; s <= 1.0001; s += 0.08) {
+      const tombe = s * s * lg * 0.55 * (0.6 + 0.4 * Math.abs(dx));
+      pts.push([tx + dx * lg * s, ty + dy * lg * s * 0.8 + tombe]);
+    }
+    x.beginPath();
+    pts.forEach(([X, Y], i) => {
+      const s = i / (pts.length - 1), w = lg * 0.075 * Math.sin(Math.PI * Math.min(1, s * 1.1 + 0.05));
+      const [nx, ny] = normale(pts, i); i ? x.lineTo(X + nx * w, Y + ny * w) : x.moveTo(X + nx * w, Y + ny * w);
+    });
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const s = i / (pts.length - 1), w = lg * 0.075 * Math.sin(Math.PI * Math.min(1, s * 1.1 + 0.05));
+      const [nx, ny] = normale(pts, i); x.lineTo(pts[i][0] - nx * w * 0.4, pts[i][1] - ny * w * 0.4);
+    }
+    x.closePath(); x.fill();
+  }
+}
+function normale(p, i) {
+  const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)];
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+  return [-dy / l, dx / l];
+}
+
+/* ---------- grain argentique ---------- */
+const grains = [0, 1, 2].map(() => {
+  const g = document.createElement("canvas"); g.width = 240; g.height = 192;
+  const gx = g.getContext("2d"), d = gx.createImageData(240, 192);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  gx.putImageData(d, 0, 0); return g;
+});
+
+/* ---------- 1. La route ---------- */
+function route(t) {
+  const hz = H * 0.56;
+  x.fillStyle = degrade(0, hz, [[0, "#d98a62"], [0.55, "#eba574"], [1, "#f4c08f"]]); x.fillRect(0, 0, W, hz);
+  x.fillStyle = "#fbe7ad"; x.beginPath(); x.arc(W / 2, hz - 58, 78, 0, Math.PI * 2); x.fill();
+  x.fillStyle = "#c98377"; x.beginPath(); x.moveTo(0, hz);
+  for (let i = 0; i <= 12; i++) x.lineTo((i / 12) * W, hz - 18 - 22 * Math.abs(Math.sin(i * 1.3)) * (i % 3 === 1 ? 1.6 : 0.8));
+  x.lineTo(W, hz); x.fill();
+  x.fillStyle = degrade(hz, H, [[0, "#e4ab82"], [1, "#d29069"]]); x.fillRect(0, hz, W, H - hz);
+  const K = W * 0.5; // largeur de la route à la distance 1
+  const proj = (s) => hz + (H - hz) * (1 / s);
+  x.fillStyle = "#4b4542"; x.beginPath(); x.moveTo(W / 2 - 4, hz); x.lineTo(W / 2 + 4, hz); x.lineTo(W / 2 + K * 1.25, H); x.lineTo(W / 2 - K * 1.25, H); x.fill();
+  const v = 3.2;
+  x.fillStyle = "#f1d48d";
+  for (let k = 0; k < 40; k++) {
+    let s = 0.8 + ((k * 1.2 - t * v) % 48 + 48) % 48;
+    const y1 = proj(s), y2 = proj(s + 0.55), w = 14 / s;
+    if (y1 > H + 40) continue;
+    x.beginPath(); x.moveTo(W / 2 - w / 2, y2); x.lineTo(W / 2 + w / 2, y2); x.lineTo(W / 2 + w, y1); x.lineTo(W / 2 - w, y1); x.fill();
+  }
+  const arbres = [];
+  for (let k = 0; k < 16; k++) for (const cote of [-1, 1]) {
+    const s = 0.55 + ((k * 2.6 + (cote > 0 ? 1.3 : 0) - t * v) % 41.6 + 41.6) % 41.6;
+    arbres.push({ s, cote, k });
+  }
+  arbres.sort((a, b) => b.s - a.s).forEach(({ s, cote, k }) => {
+    const bx = W / 2 + cote * K * 1.9 / s, by = proj(s), h = (H * 0.95) / s;
+    x.globalAlpha = clamp(lisse(40, 22, s));
+    palmier(bx, by, h, cote * 0.08, Math.sin(t * 1.6 + k) * 0.06, "#3b2b2b", { courbe: cote * 0.05 });
+    x.globalAlpha = 1;
+  });
+}
+
+/* ---------- 2. Palmiers sur la mer ---------- */
+function mer(t) {
+  const hz = H * 0.79;
+  x.fillStyle = degrade(0, hz, [[0, "#e7846f"], [0.6, "#f09a7c"], [1, "#f5b08a"]]); x.fillRect(0, 0, W, hz);
+  const sy = H * 0.58 + t * 6;
+  x.save(); x.beginPath(); x.rect(0, 0, W, hz); x.clip();
+  x.fillStyle = "#f9e3a6"; x.beginPath(); x.arc(W * 0.55, sy, H * 0.17, 0, Math.PI * 2); x.fill(); x.restore();
+  x.fillStyle = degrade(hz, H, [[0, "#3e7f86"], [1, "#2f6c74"]]); x.fillRect(0, hz, W, H - hz);
+  x.strokeStyle = "rgba(249,227,166,.75)"; x.lineCap = "round";
+  for (let i = 0; i < 6; i++) {
+    const y = hz + 12 + i * 14, l = (H * 0.15) * (1 - i * 0.13) * (0.9 + 0.1 * Math.sin(t * 3 + i));
+    x.lineWidth = 3; x.beginPath(); x.moveTo(W * 0.55 - l, y); x.lineTo(W * 0.55 + l, y); x.stroke();
+  }
+  const P = [[0.1, 0.8, -0.05], [0.28, 0.62, 0.06], [0.7, 0.56, -0.04], [0.8, 0.76, 0.08], [0.94, 0.5, -0.1]];
+  P.forEach(([px, ph, inc], i) => palmier(W * px, hz + 4, H * ph, inc, Math.sin(t * 1.3 + i * 1.9) * 0.08, "#2e2222", { courbe: inc * 1.2, longueur: 0.3, palmes: 10 }));
+}
+
+/* ---------- 3. Ombre de palmier sur le mur ---------- */
+function ombre(t) {
+  x.fillStyle = degrade(0, H, [[0, "#f1e6cf"], [1, "#e9dcc1"]]); x.fillRect(0, 0, W, H);
+  x.save(); x.filter = "blur(7px)"; x.globalAlpha = 0.33;
+  palmier(W * 0.6 + Math.sin(t * 0.9) * 12, H * 1.15, H * 0.95, -0.12, Math.sin(t * 1.1) * 0.12, "#8d7356", { courbe: -0.12, longueur: 0.42, palmes: 10 });
+  x.restore();
+}
+
+/* ---------- 4. La piscine et la bouée ---------- */
+const eau = document.createElement("canvas"); eau.width = 192; eau.height = 154;
+const ex = eau.getContext("2d"), ed = ex.createImageData(192, 154);
+function piscine(t) {
+  for (let j = 0; j < 154; j++) for (let i = 0; i < 192; i++) {
+    const u = i / 19, v = j / 19;
+    const a = Math.sin(u * 1.7 + t * 0.9 + Math.sin(v * 1.3 + t * 0.5)) + Math.sin(v * 2.1 - t * 0.7 + Math.sin(u * 1.1 - t * 0.4)) + Math.sin((u + v) * 1.2 + t * 0.6);
+    const m = lisse(0.15, 0.95, Math.abs(a) / 1.6);
+    const k = (j * 192 + i) * 4;
+    ed.data[k] = lerp(196, 52, m); ed.data[k + 1] = lerp(240, 165, m); ed.data[k + 2] = lerp(232, 176, m); ed.data[k + 3] = 255;
+  }
+  ex.putImageData(ed, 0, 0);
+  x.save(); x.filter = "blur(6px)"; x.imageSmoothingQuality = "high"; x.drawImage(eau, -20, -20, W + 40, H + 40); x.restore();
+  x.fillStyle = "#e8eee8"; x.fillRect(0, 0, W, 22); x.fillStyle = "rgba(20,80,90,.25)"; x.fillRect(0, 22, W, 6);
+  const bx = W * 0.46 + Math.sin(t * 0.6) * 26, by = H * 0.56 + Math.cos(t * 0.5) * 14, R = 150, r = 56, rot = t * 0.25;
+  x.save(); x.filter = "blur(10px)"; x.fillStyle = "rgba(10,60,70,.38)";
+  x.beginPath(); x.arc(bx + 22, by + 30, R, 0, Math.PI * 2); x.arc(bx + 22, by + 30, r, 0, Math.PI * 2, true); x.fill(); x.restore();
+  x.save(); x.translate(bx, by); x.rotate(rot);
+  x.fillStyle = "#f28a2c"; x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.arc(0, 0, r, 0, Math.PI * 2, true); x.fill();
+  x.strokeStyle = "#f9b866"; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, R - 5, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = "rgba(255,240,215,.9)"; x.lineWidth = 3.5;
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; x.beginPath(); x.moveTo(Math.cos(a) * (r + 6), Math.sin(a) * (r + 6)); x.lineTo(Math.cos(a) * (R - 14), Math.sin(a) * (R - 14)); x.stroke(); }
+  x.lineWidth = 3; x.beginPath(); x.arc(0, 0, r + 5, 0, Math.PI * 2); x.stroke();
+  x.restore();
+}
+
+/* ---------- 5. Le logo ---------- */
+function logo(t) {
+  x.fillStyle = degrade(0, H, [[0, "#efe5d0"], [1, "#e7dbc2"]]); x.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H * 0.37, R = H * 0.2, ap = lisse(0, 0.8, t);
+  x.globalAlpha = ap;
+  x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip();
+  x.fillStyle = degrade(cy - R, cy + R, [[0, "#f7cba5"], [1, "#f0a985"]]); x.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  x.fillStyle = "#ece2cc";
+  for (let i = 0; i < 6; i++) { const y = cy + R * 0.12 + i * R * 0.15; x.fillRect(cx - R, y, 2 * R, 3 + i * 1.6); }
+  x.restore();
+  palmier(cx, cy + R * 1.02, R * 1.85, 0.02, Math.sin(t * 1.2) * 0.04, "#2f5a45", { epaisseur: R * 0.085, longueur: 0.5, palmes: 13 });
+  x.globalAlpha = lisse(0.6, 1.6, t);
+  x.fillStyle = "#3a2a22"; x.textAlign = "center"; x.font = "700 78px Lora"; x.fillText("Palma Motel", cx, H * 0.76);
+  x.globalAlpha = lisse(1.5, 2.5, t);
+  x.fillStyle = "#e3875a"; x.font = "italic 500 34px Lora"; x.fillText("Coming soon", cx, H * 0.84);
+  x.globalAlpha = 1;
+}
+
+/* ---------- montage ---------- */
+const PLANS = [[route, 0, 4.25], [mer, 4, 8.25], [ombre, 8, 10.05], [piscine, 9.8, 14.05], [logo, 13.8, 20]];
+window.dessiner = (t) => {
+  x.globalAlpha = 1; x.filter = "none";
+  // Rendu : chaque plan sur un calque, fondu enchaîné de 0,25 s.
+  const actifs = PLANS.filter(([, a, b]) => t >= a && t < b);
+  actifs.forEach(([f, a], i) => {
+    const calque = calques[i]; const cx2 = calque.getContext("2d");
+    dessinerSur(cx2, () => f(t - a));
+    x.globalAlpha = i === 0 ? 1 : clamp((t - a) / 0.25);
+    x.drawImage(calque, 0, 0); x.globalAlpha = 1;
+  });
+  // Marquage d'appareil et grain.
+  x.fillStyle = "rgba(255,255,255,.62)"; x.font = "500 13px Jost"; x.textAlign = "center";
+  x.fillText("PALMA MOTEL SOUND  —  ROAD VISION", W / 2, 46);
+  x.globalCompositeOperation = "overlay"; x.globalAlpha = 0.13;
+  x.drawImage(grains[Math.floor(t * 24) % 3], 0, 0, W, H);
+  x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
+};
+const calques = [0, 1].map(() => { const k = document.createElement("canvas"); k.width = W; k.height = H; return k; });
+function dessinerSur(ctx, f) { const sauve = x; x = ctx; x.save(); x.globalAlpha = 1; x.filter = "none"; f(); x.restore(); x = sauve; }
+</script>
+</body>
+</html>

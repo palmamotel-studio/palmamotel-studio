@@ -17,11 +17,13 @@ create policy "decor equipe" on public.app_config for all to authenticated using
 -- 2. Liste d'attente (clés de chambre) et newsletter « Late Check-out »
 create table if not exists public.liste_attente (
   id bigint generated always as identity primary key,
-  email text not null unique check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and length(email) < 200),
+  email text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and length(email) < 200),
   prenom text check (length(prenom) < 80),
-  source text not null default 'cle' check (source in ('cle', 'carte')),
+  -- cle = check-in au club, carte = newsletter, magazine = version papier, soiree:<id> = invitation
+  source text not null default 'cle' check (length(source) < 60),
   cree_le timestamptz not null default now()
 );
+create unique index if not exists liste_attente_email_source on public.liste_attente (email, source);
 alter table public.liste_attente enable row level security;
 drop policy if exists "inscription libre" on public.liste_attente;
 create policy "inscription libre" on public.liste_attente for insert to anon, authenticated with check (true);

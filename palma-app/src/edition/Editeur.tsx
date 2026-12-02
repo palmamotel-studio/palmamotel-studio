@@ -7,7 +7,7 @@ import { PROGRAMMES, type Media, type Action, type ElementScene, type Objet, typ
 import { configurerRadio } from "../radio/lecteur";
 
 const OBJETS: [Objet, string][] = [["palmier-logo", "Palmier du logo"], ["palmier-ondes", "Palmier radio"], ["palmier", "Palmier"], ["palmier-argent", "Palmier argent"], ["batiment", "Façade du motel"], ["radio", "Radio"], ["cle", "Clé"], ["carte", "Carte postale"], ["porte", "Porte"], ["reception", "Panneau réception"], ["transat", "Transat"], ["cocktail", "Cocktail"], ["lune", "Lune"]];
-const ACTIONS: [Action | "", string][] = [["", "Rien"], ["shop", "Shop"], ["post", "Post (newsletter)"], ["radio", "La radio (chaînes)"], ["cle", "Clé de chambre (liste d'attente)"], ["carte", "Carte postale (newsletter)"], ["reception", "Réception (boutique)"], ["chambre", "La chambre (univers)"], ["neon", "Compte à rebours"]];
+const ACTIONS: [Action | "", string][] = [["", "Rien"], ["inscription", "Check-in (inscription au club)"], ["shop", "Shop"], ["post", "Post (newsletter)"], ["radio", "La radio (chaînes)"], ["cle", "Clé de chambre (liste d'attente)"], ["carte", "Carte postale (newsletter)"], ["reception", "Réception (boutique)"], ["chambre", "La chambre (univers)"], ["neon", "Compte à rebours"]];
 const nouvelId = () => "e" + Math.random().toString(36).slice(2, 9);
 
 /** Bouton discret d'accès au mode décor (connexion de l'équipe). */
@@ -301,10 +301,21 @@ export function Editeur() {
           {onglet === "textes" && (
             <div className="pile">
               {(Object.keys(config.textes) as (keyof Textes)[]).map((k) => (
-                <label key={k}>{({ chambreTitre: "Chambre : titre", chambreTexte: "Chambre : texte", cleTitre: "Clé : titre", cleTexte: "Clé : texte", carteTitre: "Carte postale : titre", carteTexte: "Carte postale : texte", receptionTitre: "Réception : titre", receptionTexte: "Réception : texte", neonTitre: "Compte à rebours : titre", shopTitre: "Shop : titre", shopTexte: "Shop : texte", postTitre: "Post : titre", postTexte: "Post : texte" } as Record<string, string>)[k]}
+                <label key={k}>{({ chambreTitre: "Chambre : titre", chambreTexte: "Chambre : texte", cleTitre: "Clé : titre", cleTexte: "Clé : texte", carteTitre: "Carte postale : titre", carteTexte: "Carte postale : texte", receptionTitre: "Réception : titre", receptionTexte: "Réception : texte", neonTitre: "Compte à rebours : titre", shopTitre: "Shop : titre", shopTexte: "Shop : texte", postTitre: "Post : titre", postTexte: "Post : texte (newsletter)", inscriptionTitre: "Check-in : titre", newsletterTitre: "Post : onglet newsletter", magazineTitre: "Post : onglet magazine", magazineTexte: "Magazine : texte", soireesTitre: "Post : onglet invitations", soireesTexte: "Invitations : texte" } as Record<string, string>)[k]}
                   {k.endsWith("Texte") ? <textarea value={config.textes[k]} onChange={(e) => modifier((c) => { c.textes[k] = e.target.value; }, k)} /> : <input value={config.textes[k]} onChange={(e) => modifier((c) => { c.textes[k] = e.target.value; }, k)} />}
                 </label>
               ))}
+              <h4>Soirées (onglet Invitations de Post)</h4>
+              {config.soirees.map((so, i) => (
+                <fieldset key={so.id}>
+                  <label>Titre<input value={so.titre} onChange={(e) => modifier((c) => { c.soirees[i].titre = e.target.value; }, "st" + so.id)} /></label>
+                  <label>Date<input type="datetime-local" value={so.date} onChange={(e) => modifier((c) => { c.soirees[i].date = e.target.value; })} /></label>
+                  <label>Lieu<input value={so.lieu} onChange={(e) => modifier((c) => { c.soirees[i].lieu = e.target.value; }, "sl" + so.id)} /></label>
+                  <label>Texte<textarea value={so.texte} onChange={(e) => modifier((c) => { c.soirees[i].texte = e.target.value; }, "sx" + so.id)} /></label>
+                  <button className="danger" onClick={() => modifier((c) => { c.soirees.splice(i, 1); })}>Retirer cette soirée</button>
+                </fieldset>
+              ))}
+              <button onClick={() => modifier((c) => { c.soirees.push({ id: nouvelId(), titre: "Nouvelle soirée", date: "", lieu: "Lieu dévoilé aux invités", texte: "" }); })}>Ajouter une soirée</button>
               <label>Date et heure du drop<input type="datetime-local" value={config.lancement.slice(0, 16)} onChange={(e) => modifier((c) => { c.lancement = e.target.value + ":00"; })} /></label>
               <label>Couleur du fond<input type="color" value={config.fond || "#e4cdcd"} onChange={(e) => modifier((c) => { c.fond = e.target.value; }, "fond")} /></label>
               {config.fond && <button onClick={() => modifier((c) => { c.fond = undefined; })}>Remplacer le fond uni par le ciel selon l'heure</button>}

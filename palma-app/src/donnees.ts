@@ -28,6 +28,7 @@ export function completer(c: Partial<Config> | null): Config {
     radio: { ...d.radio, ...(c.radio || {}) },
     elements: Array.isArray(c.elements) ? c.elements : d.elements,
     polices: Array.isArray(c.polices) ? c.polices : [],
+    soirees: Array.isArray(c.soirees) ? c.soirees : d.soirees,
   } as Config;
 }
 
@@ -63,10 +64,12 @@ export async function envoyerFichier(f: File, dossier: "images" | "polices" | "m
   return supabase.storage.from("app").getPublicUrl(chemin).data.publicUrl;
 }
 
-export async function inscrire(email: string, prenom: string, source: "cle" | "carte"): Promise<string | null> {
+/** source : "cle" (club), "carte" (newsletter), "magazine", ou "soiree:<id>". */
+export async function inscrire(email: string, prenom: string, source: string): Promise<string | null> {
   const e = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return "Cette adresse e-mail n'a pas l'air complète.";
   const { error } = await supabase.from("liste_attente").insert({ email: e, prenom: prenom.trim() || null, source });
+  // Déjà inscrit à cette liste : c'est bon aussi.
   if (!error || /duplicate|unique/i.test(error.message)) return null;
   return "La réception ne répond pas. Réessayez dans un instant.";
 }

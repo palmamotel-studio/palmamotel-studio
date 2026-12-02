@@ -32,7 +32,7 @@ export interface Media { type: "video" | "image"; url: string }
 /** Objets dessinés fournis avec l'appli (remplaçables par une image). */
 export type Objet = "palmier" | "batiment" | "radio" | "cle" | "carte" | "porte" | "reception" | "transat" | "cocktail" | "lune" | "palmier-argent" | "palmier-logo" | "palmier-ondes";
 /** Ce qui s'ouvre quand on touche l'élément. */
-export type Action = "radio" | "cle" | "carte" | "reception" | "chambre" | "neon" | "shop" | "post";
+export type Action = "radio" | "cle" | "carte" | "reception" | "chambre" | "neon" | "shop" | "post" | "inscription";
 
 export interface ElementScene {
   id: string;
@@ -65,6 +65,9 @@ export interface ElementScene {
   logoSeul?: boolean;
 }
 
+/** Une soirée Palma Motel (invitations sur demande). */
+export interface Soiree { id: string; titre: string; date: string; lieu: string; texte: string }
+
 export interface Piste { titre: string; artiste: string; url: string }
 
 export interface Textes {
@@ -74,6 +77,10 @@ export interface Textes {
   receptionTitre: string; receptionTexte: string;
   neonTitre: string;
   shopTitre: string; shopTexte: string;
+  inscriptionTitre: string;
+  newsletterTitre: string;
+  magazineTitre: string; magazineTexte: string;
+  soireesTitre: string; soireesTexte: string;
   postTitre: string; postTexte: string;
 }
 
@@ -90,6 +97,7 @@ export interface Config {
   accent: string;
   textes: Textes;
   radio: Record<Programme, { nom: string; pistes: Piste[] }>;
+  soirees: Soiree[];
   /** Date et heure du premier drop (ISO). */
   lancement: string;
 }

@@ -217,3 +217,11 @@ details summary { cursor: pointer; font-size: 13px; color: var(--doux); }
 .panneau .radio .artiste { color: #8a5d69; }
 .panneau .erreur { color: #b3261e; }
 .rebours b { font-family: "Anton", Impact, sans-serif !important; letter-spacing: .02em; }
+.post .programmes { margin-top: 0; }
+.soiree { border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.soiree h3 { margin: 0; font-family: var(--titres); font-weight: 400; font-size: 28px; color: var(--accent); }
+.soiree p { margin: 0 0 6px; }
+.soiree small::first-letter { text-transform: uppercase; }
+.panneau .gros { background: var(--accent) !important; color: #fff !important; border: 0 !important; min-height: 48px; }
+.bouton-deco.cadre { border-width: max(1.5px, min(2cqw, 5cqh)); }
+.post .programmes button { justify-content: center; }
