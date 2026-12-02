@@ -2,6 +2,9 @@
 -- À coller une seule fois dans Supabase > SQL Editor > New query > Run.
 -- (Réutilise la fonction est_membre() déjà installée pour le studio de mock-ups.)
 
+-- 0. Accès de l'équipe (studio + mode décor de l'appli)
+insert into public.membres (email) values ('palma.motel.corp@gmail.com') on conflict do nothing;
+
 -- 1. Le décor de l'appli (lisible par tout le monde, modifiable par l'équipe)
 create table if not exists public.app_config (
   id text primary key,

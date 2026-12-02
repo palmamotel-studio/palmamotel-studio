@@ -17,7 +17,16 @@ export function AccesEquipe() {
   const [email, setEmail] = useState("");
   const [mdp, setMdp] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
+  const [lienEnvoye, setLienEnvoye] = useState(false);
   if (edition) return null;
+  async function envoyerLien() {
+    setErreur(null);
+    const e = email.trim().toLowerCase();
+    if (!MEMBRES.includes(e)) { setErreur("Cette adresse n'a pas accès au mode décor."); return; }
+    const { error } = await supabase.auth.signInWithOtp({ email: e, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+    if (error) setErreur(/rate|security/i.test(error.message) ? "Trop de liens envoyés. Réessaie dans une heure." : `Envoi impossible : ${error.message}`);
+    else setLienEnvoye(true);
+  }
   async function entrer() {
     const { data } = await supabase.auth.getSession();
     if (data.session && MEMBRES.includes(data.session.user.email ?? "")) { set({ edition: true, panneau: null }); return; }
@@ -35,11 +44,14 @@ export function AccesEquipe() {
           }}>
             <header><h2>Mode décor</h2><button type="button" className="fermer" onClick={() => setOuvert(false)} aria-label="Fermer">×</button></header>
             <div className="corps formulaire">
-              <p>Réservé à l'équipe. Même e-mail et mot de passe que le studio de mock-ups.</p>
+              <p>Réservé à l'équipe (michel, martin, palma.motel.corp). Même e-mail et mot de passe que le studio de mock-ups.</p>
               <label>E-mail<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
               <label>Mot de passe<input type="password" autoComplete="current-password" value={mdp} onChange={(e) => setMdp(e.target.value)} /></label>
               {erreur && <p className="erreur">{erreur}</p>}
               <button className="gros">Entrer</button>
+              {lienEnvoye
+                ? <p className="note">Lien envoyé à {email}. Ouvre-le sur cet appareil, puis touche de nouveau ✎.</p>
+                : <button type="button" className="lien" onClick={envoyerLien}>Première fois ou mot de passe oublié ? Recevoir un lien de connexion par e-mail</button>}
             </div>
           </form>
         </div>

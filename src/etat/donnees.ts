@@ -8,7 +8,7 @@ import { normaliser } from "./projet";
  */
 export const SUPABASE_URL = "https://viddwpcewwdqpmjjnltz.supabase.co";
 const SUPABASE_CLE = "sb_publishable_HKTMcRTzQvUiua0f59TB-A_3dxAWZy8";
-export const MEMBRES = ["michel.palmamotel@gmail.com", "martin.palmamotel@gmail.com"];
+export const MEMBRES = ["michel.palmamotel@gmail.com", "martin.palmamotel@gmail.com", "palma.motel.corp@gmail.com"];
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_CLE, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },

@@ -10,7 +10,8 @@ create table if not exists public.membres (
 );
 insert into public.membres (email) values
   ('michel.palmamotel@gmail.com'),
-  ('martin.palmamotel@gmail.com')
+  ('martin.palmamotel@gmail.com'),
+  ('palma.motel.corp@gmail.com')
 on conflict do nothing;
 
 create or replace function public.est_membre() returns boolean

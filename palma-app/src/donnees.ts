@@ -12,7 +12,7 @@ import { CONFIG_DEFAUT } from "./defaut";
 export const supabase = createClient("https://viddwpcewwdqpmjjnltz.supabase.co", "sb_publishable_HKTMcRTzQvUiua0f59TB-A_3dxAWZy8", {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "palma-app-auth" },
 });
-export const MEMBRES = ["michel.palmamotel@gmail.com", "martin.palmamotel@gmail.com"];
+export const MEMBRES = ["michel.palmamotel@gmail.com", "martin.palmamotel@gmail.com", "palma.motel.corp@gmail.com"];
 
 const CLE_LOCALE = "palma-app-config";
 
